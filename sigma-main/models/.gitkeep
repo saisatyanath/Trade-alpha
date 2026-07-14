@@ -1,0 +1,30 @@
+# models/ — Persisted ML model artefacts for Nifty Edge
+#
+# Purpose:
+#   This directory is the on-disk storage for all trained ML models used by
+#   ml_model.py. It is created automatically at import time by:
+#       MODEL_DIR.mkdir(exist_ok=True)   # ml_model.py line 60
+#
+# Contents after training:
+#   <SYMBOL>_lgbm.txt        — LightGBM primary model (5-day return forecast)
+#   <SYMBOL>_xgb.json        — XGBoost model (ensemble member)
+#   <SYMBOL>_lgbm_q10.txt   — LightGBM lower quantile model (10th percentile)
+#   <SYMBOL>_lgbm_q90.txt   — LightGBM upper quantile model (90th percentile)
+#   <SYMBOL>_meta.json       — Training metadata: features used, thresholds,
+#                              IC scores, walk-forward window info
+#   PANEL_lgbm.txt           — Cross-sectional panel model (trained on all symbols)
+#   PANEL_meta.json          — Panel model sym_idx mapping (symbol → int_id)
+#
+# Training:
+#   Models are trained by ml_trainer.py via train_all_models() and are loaded
+#   into memory by ml_model._load_models(symbol) on first predict() call.
+#   Incremental updates use ml_model.retrain_incremental(symbol, new_rows).
+#
+# Why this directory must exist in the repo:
+#   ml_model.py calls MODEL_DIR.mkdir(exist_ok=True) at module level, so the
+#   directory is created on first import. Without it in git (via this .gitkeep),
+#   the folder is invisible in the repository and developers assume models are
+#   stored elsewhere — leading to incorrect path configurations.
+#
+# Do NOT commit trained model files (.txt, .json model artefacts) — they are
+# large binary/text files listed in .gitignore. Only this .gitkeep is committed.

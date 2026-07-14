@@ -1,0 +1,28 @@
+global:
+  scrape_interval:     15s
+  evaluation_interval: 15s
+  external_labels:
+    bot: nifty_edge_v15
+
+rule_files: []
+
+alerting:
+  alertmanagers: []
+
+scrape_configs:
+
+  - job_name: nifty_edge
+    scrape_interval: 15s
+    scrape_timeout:  10s
+    metrics_path: /metrics
+    static_configs:
+      # host.docker.internal resolves to the host machine from inside Docker.
+      # The metrics_exporter.py runs on the host at port 9101.
+      - targets:
+          - host.docker.internal:9101
+        labels:
+          env: production
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']

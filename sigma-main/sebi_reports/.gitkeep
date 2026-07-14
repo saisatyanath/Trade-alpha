@@ -1,0 +1,11 @@
+# sebi_reports/ — Generated SEBI compliance reports
+#
+# Contents (generated at runtime by sebi_reporter.py):
+#   daily_register_<YYYY-MM-DD>.csv      — Daily trade register
+#   monthly_pnl_<YYYY-MM>.csv            — Monthly P&L
+#   quarterly_turnover_<Q>.csv           — Quarterly turnover
+#   annual_tax_pnl_<YYYY>.csv            — Annual tax P&L
+#   audit_log_<YYYY-MM-DD>.json          — Audit trail with SHA-256 chain
+#
+# Do NOT commit report files — they contain trade data.
+# This .gitkeep ensures the directory exists in the repo.

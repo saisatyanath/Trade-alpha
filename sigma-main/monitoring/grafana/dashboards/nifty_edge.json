@@ -1,0 +1,320 @@
+{
+  "uid": "niftyedge-v15",
+  "title": "NIFTY EDGE v15 — Command Centre",
+  "description": "Real-time trading bot monitoring: P&L, signals, regime, risk, factor IC",
+  "tags": ["trading", "algo", "nifty"],
+  "timezone": "Asia/Kolkata",
+  "fiscalYearStartMonth": 3,
+  "refresh": "15s",
+  "schemaVersion": 38,
+  "version": 1,
+  "time": { "from": "now-6h", "to": "now" },
+  "timepicker": {},
+  "templating": { "list": [] },
+  "annotations": { "list": [] },
+
+  "panels": [
+
+    {
+      "id": 1, "type": "stat", "title": "Bot Status",
+      "gridPos": {"x":0,"y":0,"w":4,"h":4},
+      "options": {
+        "reduceOptions": {"calcs":["lastNotNull"]},
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "orientation": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{"type":"value","options":{"0":{"text":"OFFLINE","color":"red"},"1":{"text":"ONLINE","color":"green"}}}],
+          "thresholds": {"mode":"absolute","steps":[{"color":"red","value":null},{"color":"green","value":1}]},
+          "color": {"mode":"thresholds"}
+        }
+      },
+      "targets": [{"expr":"nifty_edge_up","legendFormat":"Status","refId":"A","datasource":"Prometheus"}]
+    },
+
+    {
+      "id": 2, "type": "stat", "title": "Kill Switch",
+      "gridPos": {"x":4,"y":0,"w":4,"h":4},
+      "options": {
+        "reduceOptions": {"calcs":["lastNotNull"]},
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{"type":"value","options":{"0":{"text":"TRADING ACTIVE","color":"green"},"1":{"text":"KILL SWITCH ON","color":"red"}}}],
+          "thresholds": {"mode":"absolute","steps":[{"color":"green","value":null},{"color":"red","value":1}]},
+          "color": {"mode":"thresholds"}
+        }
+      },
+      "targets": [{"expr":"nifty_edge_kill_switch_active","legendFormat":"Kill Switch","refId":"A","datasource":"Prometheus"}]
+    },
+
+    {
+      "id": 3, "type": "stat", "title": "Market Regime",
+      "gridPos": {"x":8,"y":0,"w":4,"h":4},
+      "options": {
+        "reduceOptions": {"calcs":["lastNotNull"]},
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {"mode":"absolute","steps":[{"color":"blue","value":null}]},
+          "color": {"mode":"thresholds"},
+          "unit": "none"
+        }
+      },
+      "targets": [
+        {"expr":"nifty_edge_hmm_probability{regime=\"bull\"}","legendFormat":"🟢 Bull P={{regime}}","refId":"A","datasource":"Prometheus"},
+        {"expr":"nifty_edge_hmm_probability{regime=\"range\"}","legendFormat":"🟡 Range P={{regime}}","refId":"B","datasource":"Prometheus"},
+        {"expr":"nifty_edge_hmm_probability{regime=\"bear\"}","legendFormat":"🔴 Bear P={{regime}}","refId":"C","datasource":"Prometheus"}
+      ]
+    },
+
+    {
+      "id": 4, "type": "stat", "title": "Scan Latency",
+      "gridPos": {"x":12,"y":0,"w":4,"h":4},
+      "options": {
+        "reduceOptions": {"calcs":["lastNotNull"]},
+        "colorMode": "background",
+        "graphMode": "area"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {"mode":"absolute","steps":[{"color":"green","value":null},{"color":"yellow","value":30},{"color":"red","value":60}]},
+          "color": {"mode":"thresholds"}
+        }
+      },
+      "targets": [{"expr":"nifty_edge_scan_duration_seconds","legendFormat":"Scan Time","refId":"A","datasource":"Prometheus"}]
+    },
+
+    {
+      "id": 5, "type": "stat", "title": "Symbols Scanned",
+      "gridPos": {"x":16,"y":0,"w":4,"h":4},
+      "options": {"reduceOptions": {"calcs":["lastNotNull"]},"colorMode":"value","graphMode":"none"},
+      "fieldConfig": {"defaults": {"unit":"short","color":{"mode":"fixed","fixedColor":"blue"}}},
+      "targets": [{"expr":"nifty_edge_symbols_scanned_total","legendFormat":"Symbols","refId":"A","datasource":"Prometheus"}]
+    },
+
+    {
+      "id": 6, "type": "stat", "title": "Snapshot Age",
+      "gridPos": {"x":20,"y":0,"w":4,"h":4},
+      "options": {"reduceOptions": {"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"none"},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {"mode":"absolute","steps":[{"color":"green","value":null},{"color":"yellow","value":60},{"color":"red","value":300}]},
+          "color":{"mode":"thresholds"}
+        }
+      },
+      "targets": [{"expr":"nifty_edge_snapshot_age_seconds","legendFormat":"Age","refId":"A","datasource":"Prometheus"}]
+    },
+
+    {
+      "id": 10, "type": "timeseries", "title": "Portfolio Equity (₹)",
+      "gridPos": {"x":0,"y":4,"w":12,"h":8},
+      "options": {"tooltip":{"mode":"multi"},"legend":{"displayMode":"list","placement":"bottom"}},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyINR",
+          "color": {"mode":"palette-classic"},
+          "custom": {"lineWidth":2,"fillOpacity":10}
+        }
+      },
+      "targets": [
+        {"expr":"nifty_edge_portfolio_equity_rupees","legendFormat":"Total Equity","refId":"A","datasource":"Prometheus"},
+        {"expr":"nifty_edge_portfolio_cash_rupees","legendFormat":"Cash","refId":"B","datasource":"Prometheus"},
+        {"expr":"nifty_edge_portfolio_invested_rupees","legendFormat":"Invested","refId":"C","datasource":"Prometheus"}
+      ]
+    },
+
+    {
+      "id": 11, "type": "timeseries", "title": "Cumulative Net P&L (₹)",
+      "gridPos": {"x":12,"y":4,"w":12,"h":8},
+      "options": {"tooltip":{"mode":"multi"},"legend":{"displayMode":"list","placement":"bottom"}},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyINR",
+          "custom": {"lineWidth":2,"fillOpacity":15},
+          "thresholds": {"mode":"absolute","steps":[{"color":"red","value":null},{"color":"green","value":0}]},
+          "color": {"mode":"thresholds"}
+        }
+      },
+      "targets": [
+        {"expr":"nifty_edge_portfolio_net_pnl_rupees","legendFormat":"Net P&L","refId":"A","datasource":"Prometheus"}
+      ]
+    },
+
+    {
+      "id": 20, "type": "timeseries", "title": "HMM Regime Probabilities",
+      "gridPos": {"x":0,"y":12,"w":12,"h":7},
+      "options": {"tooltip":{"mode":"multi"},"legend":{"displayMode":"list","placement":"bottom"}},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0, "max": 1,
+          "custom": {"lineWidth":2,"fillOpacity":20}
+        },
+        "overrides": [
+          {"matcher":{"id":"byName","options":"🟢 Bull"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#10b981"}}]},
+          {"matcher":{"id":"byName","options":"🟡 Range"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#f59e0b"}}]},
+          {"matcher":{"id":"byName","options":"🔴 Bear"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#ef4444"}}]}
+        ]
+      },
+      "targets": [
+        {"expr":"nifty_edge_hmm_probability{regime=\"bull\"}","legendFormat":"🟢 Bull","refId":"A","datasource":"Prometheus"},
+        {"expr":"nifty_edge_hmm_probability{regime=\"range\"}","legendFormat":"🟡 Range","refId":"B","datasource":"Prometheus"},
+        {"expr":"nifty_edge_hmm_probability{regime=\"bear\"}","legendFormat":"🔴 Bear","refId":"C","datasource":"Prometheus"}
+      ]
+    },
+
+    {
+      "id": 21, "type": "timeseries", "title": "Signal Distribution",
+      "gridPos": {"x":12,"y":12,"w":12,"h":7},
+      "options": {"tooltip":{"mode":"multi"},"legend":{"displayMode":"list","placement":"bottom"}},
+      "fieldConfig": {
+        "defaults": {"unit":"short","custom":{"lineWidth":1,"fillOpacity":40}},
+        "overrides": [
+          {"matcher":{"id":"byName","options":"BUY"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#10b981"}}]},
+          {"matcher":{"id":"byName","options":"SELL"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#ef4444"}}]},
+          {"matcher":{"id":"byName","options":"HOLD"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#6b7280"}}]}
+        ]
+      },
+      "targets": [
+        {"expr":"nifty_edge_signals_buy","legendFormat":"BUY","refId":"A","datasource":"Prometheus"},
+        {"expr":"nifty_edge_signals_sell","legendFormat":"SELL","refId":"B","datasource":"Prometheus"},
+        {"expr":"nifty_edge_signals_hold","legendFormat":"HOLD","refId":"C","datasource":"Prometheus"}
+      ]
+    },
+
+    {
+      "id": 30, "type": "timeseries", "title": "Model Confidence & Alpha Quality",
+      "gridPos": {"x":0,"y":19,"w":12,"h":7},
+      "options": {"tooltip":{"mode":"multi"},"legend":{"displayMode":"list","placement":"bottom"}},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0, "max": 1,
+          "custom": {"lineWidth":2,"fillOpacity":10}
+        }
+      },
+      "targets": [
+        {"expr":"nifty_edge_avg_ml_confidence","legendFormat":"Avg ML Confidence","refId":"A","datasource":"Prometheus"},
+        {"expr":"nifty_edge_avg_ic_score","legendFormat":"Avg |IC Score|","refId":"B","datasource":"Prometheus"},
+        {"expr":"nifty_edge_avg_quant_score / 10","legendFormat":"Avg |Quant Score| ÷10","refId":"C","datasource":"Prometheus"}
+      ]
+    },
+
+    {
+      "id": 31, "type": "timeseries", "title": "Portfolio VaR & CVaR",
+      "gridPos": {"x":12,"y":19,"w":12,"h":7},
+      "options": {"tooltip":{"mode":"multi"},"legend":{"displayMode":"list","placement":"bottom"}},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {"lineWidth":2,"fillOpacity":15},
+          "thresholds": {"mode":"absolute","steps":[{"color":"green","value":null},{"color":"yellow","value":0.03},{"color":"red","value":0.05}]},
+          "color": {"mode":"thresholds"}
+        }
+      },
+      "targets": [
+        {"expr":"nifty_edge_portfolio_var_pct / 100","legendFormat":"VaR 95%","refId":"A","datasource":"Prometheus"},
+        {"expr":"nifty_edge_portfolio_cvar_pct / 100","legendFormat":"CVaR 95%","refId":"B","datasource":"Prometheus"}
+      ]
+    },
+
+    {
+      "id": 40, "type": "stat", "title": "Open Positions",
+      "gridPos": {"x":0,"y":26,"w":4,"h":4},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"value","graphMode":"area"},
+      "fieldConfig": {"defaults":{"unit":"short","color":{"mode":"fixed","fixedColor":"blue"}}},
+      "targets": [{"expr":"nifty_edge_portfolio_open_positions","legendFormat":"Positions","refId":"A","datasource":"Prometheus"}]
+    },
+
+    {
+      "id": 41, "type": "stat", "title": "Win Rate",
+      "gridPos": {"x":4,"y":26,"w":4,"h":4},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"none"},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {"mode":"absolute","steps":[{"color":"red","value":null},{"color":"yellow","value":0.45},{"color":"green","value":0.55}]},
+          "color": {"mode":"thresholds"}
+        }
+      },
+      "targets": [{"expr":"nifty_edge_portfolio_win_rate","legendFormat":"Win Rate","refId":"A","datasource":"Prometheus"}]
+    },
+
+    {
+      "id": 42, "type": "stat", "title": "Total Closed Trades",
+      "gridPos": {"x":8,"y":26,"w":4,"h":4},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"value","graphMode":"none"},
+      "fieldConfig": {"defaults":{"unit":"short","color":{"mode":"fixed","fixedColor":"purple"}}},
+      "targets": [{"expr":"nifty_edge_portfolio_trade_count_total","legendFormat":"Trades","refId":"A","datasource":"Prometheus"}]
+    },
+
+    {
+      "id": 43, "type": "stat", "title": "HMM Reliable",
+      "gridPos": {"x":12,"y":26,"w":4,"h":4},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"none"},
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{"type":"value","options":{"0":{"text":"UNRELIABLE","color":"orange"},"1":{"text":"RELIABLE","color":"green"}}}],
+          "thresholds": {"mode":"absolute","steps":[{"color":"orange","value":null},{"color":"green","value":1}]},
+          "color":{"mode":"thresholds"}
+        }
+      },
+      "targets": [{"expr":"nifty_edge_hmm_reliable","legendFormat":"HMM","refId":"A","datasource":"Prometheus"}]
+    },
+
+    {
+      "id": 50, "type": "timeseries", "title": "Top Symbol Quant Scores",
+      "gridPos": {"x":0,"y":30,"w":24,"h":8},
+      "options": {"tooltip":{"mode":"multi"},"legend":{"displayMode":"table","placement":"right","calcs":["lastNotNull","max","min"]}},
+      "fieldConfig": {
+        "defaults": {"unit":"short","custom":{"lineWidth":1,"fillOpacity":0}},
+        "overrides": []
+      },
+      "targets": [
+        {"expr":"topk(10, abs(nifty_edge_symbol_quant_score))","legendFormat":"{{symbol}} ({{signal}})","refId":"A","datasource":"Prometheus"}
+      ]
+    },
+
+    {
+      "id": 51, "type": "timeseries", "title": "Scan Latency History",
+      "gridPos": {"x":0,"y":38,"w":12,"h":6},
+      "options": {"tooltip":{"mode":"single"},"legend":{"displayMode":"list","placement":"bottom"}},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {"lineWidth":1,"fillOpacity":20},
+          "thresholds": {"mode":"absolute","steps":[{"color":"green","value":null},{"color":"yellow","value":30},{"color":"red","value":60}]},
+          "color": {"mode":"thresholds"}
+        }
+      },
+      "targets": [{"expr":"nifty_edge_scan_duration_seconds","legendFormat":"Scan Duration","refId":"A","datasource":"Prometheus"}]
+    },
+
+    {
+      "id": 52, "type": "timeseries", "title": "Top Symbol ML Confidence",
+      "gridPos": {"x":12,"y":38,"w":12,"h":6},
+      "options": {"tooltip":{"mode":"multi"},"legend":{"displayMode":"table","placement":"right","calcs":["lastNotNull"]}},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0, "max": 1,
+          "custom": {"lineWidth":1}
+        }
+      },
+      "targets": [
+        {"expr":"topk(8, nifty_edge_symbol_ml_confidence)","legendFormat":"{{symbol}}","refId":"A","datasource":"Prometheus"}
+      ]
+    }
+
+  ]
+}

@@ -1,0 +1,67 @@
+version: "3.8"
+
+# NIFTY EDGE v15 — Prometheus + Grafana Monitoring Stack
+#
+# Usage:
+#   docker-compose -f docker-compose.monitoring.yml up -d
+#
+# Access:
+#   Grafana:    http://localhost:3000  (admin / niftyedge)
+#   Prometheus: http://localhost:9090
+#   Exporter:   http://localhost:9101/metrics
+#
+# The trading bot and metrics_exporter.py run on the HOST machine.
+# This compose file runs only Prometheus + Grafana in Docker.
+# Prometheus scrapes the exporter on host via host.docker.internal.
+#
+# Stop:
+#   docker-compose -f docker-compose.monitoring.yml down
+#
+# Data persists in named volumes (prom_data, grafana_data).
+# To wipe and start fresh: docker-compose ... down -v
+
+services:
+
+  prometheus:
+    image: prom/prometheus:v2.51.2
+    container_name: niftyedge_prometheus
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prom_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=90d"
+      - "--web.enable-lifecycle"
+      - "--web.enable-admin-api"
+    ports:
+      - "9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Linux host-gateway
+
+  grafana:
+    image: grafana/grafana:10.4.2
+    container_name: niftyedge_grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: niftyedge
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_SERVER_ROOT_URL: "http://localhost:3000"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/nifty_edge.json
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+    ports:
+      - "3000:3000"
+
+volumes:
+  prom_data:
+    driver: local
+  grafana_data:
+    driver: local

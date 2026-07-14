@@ -1,0 +1,38 @@
+[Unit]
+Description=NIFTY EDGE AI Trading Bot
+After=network.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+# ── Edit these paths to match your VPS setup ──────────────────
+User=ubuntu
+WorkingDirectory=/home/ubuntu/nifty_edge
+ExecStart=/home/ubuntu/nifty_edge/venv/bin/python main.py --watch --preset nifty50
+
+# ── Environment (set your actual keys here or use a .env loader) ──
+Environment=KITE_API_KEY=your_api_key_here
+Environment=KITE_API_SECRET=your_api_secret_here
+Environment=GEMINI_API_KEY=your_gemini_key_here
+Environment=TELEGRAM_BOT_TOKEN=your_telegram_bot_token_here
+Environment=TELEGRAM_CHAT_ID=your_telegram_chat_id_here
+
+# ── Auto-restart on crash (Fix 3: High Availability) ──────────
+Restart=on-failure
+RestartSec=30s
+
+# ── Log output to journald (view with: journalctl -u nifty_edge -f) ──
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=nifty_edge
+
+[Install]
+WantedBy=multi-user.target
+
+# ── Setup instructions ─────────────────────────────────────────
+# 1. Copy this file to /etc/systemd/system/nifty_edge.service
+# 2. sudo systemctl daemon-reload
+# 3. sudo systemctl enable nifty_edge    # auto-start on boot
+# 4. sudo systemctl start nifty_edge     # start now
+# 5. sudo systemctl status nifty_edge    # check status
+# 6. journalctl -u nifty_edge -f         # live logs

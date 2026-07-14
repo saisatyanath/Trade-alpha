@@ -1,0 +1,28 @@
+# locks/ — Runtime directory for Nifty Edge file-based coordination
+#
+# Purpose:
+#   This directory holds file-based locks used by three modules:
+#
+#   1. twap_engine.py    → locks/<SYMBOL>.lock
+#      Prevents duplicate TWAP orders for the same symbol running concurrently.
+#      Lock is acquired before any child order slice and released after the
+#      TWAP schedule completes or is cancelled.
+#
+#   2. risk_engine.py    → locks/kill_switch_<YYYY-MM-DD>.lock
+#      Emergency halt file. When the daily loss limit (MAX_DAILY_LOSS_PCT) is
+#      breached, risk_engine writes this file. All buy orders are blocked for
+#      the remainder of the trading day. Cleared automatically at midnight.
+#
+#   3. dashboard_server.py  → reads locks/kill_switch_<today>.lock
+#      Dashboard reads the kill switch file to display halt status and exposes
+#      an HTTP endpoint to deactivate it manually.
+#
+# Why this directory must exist before startup:
+#   twap_engine.py and risk_engine.py both call os.makedirs(..., exist_ok=True)
+#   at import time, so the directory is created automatically if missing.
+#   However, git does NOT track empty directories. Without this .gitkeep,
+#   the locks/ folder is absent from the repository, causing confusion when
+#   developers clone the repo and wonder why lock files appear in an unlisted
+#   location.
+#
+# Do NOT commit .lock files. They are listed in .gitignore.

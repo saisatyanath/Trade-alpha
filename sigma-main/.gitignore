@@ -1,0 +1,67 @@
+# ─── Runtime lock files ───────────────────────────────────────
+# Track the directory placeholder but never commit actual lock files
+locks/*.lock
+!locks/.gitkeep
+
+# ─── Secrets / credentials ───────────────────────────────────
+.env
+*.env
+config_local.py
+kite_token.txt
+
+# ─── State files (runtime, not source) ───────────────────────
+portfolio_state.json
+gtt_state.json
+confidence_history.json
+alpha_state.json
+trade_journal.json
+drift_state.json
+pnl_decomp.json
+macro_cache.json
+fii_dii_cache.json
+
+# ─── Audit trails (keep in separate backup, not git) ─────────
+trades_audit.csv
+corp_action_log.csv
+backtest_summary_*.csv
+
+# ─── ML models (large binaries) ──────────────────────────────
+# Ignore trained artefacts but keep directory placeholder in git
+models/*
+!models/.gitkeep
+*.txt.model
+*_lgbm.txt
+*_xgb.json
+*_lgbm_q*.txt
+*_meta.json
+
+# ─── Adjusted price cache ─────────────────────────────────────
+ca_cache/
+
+# ─── Research reports ─────────────────────────────────────────
+research_reports/
+
+# ─── Logs ─────────────────────────────────────────────────────
+logs/
+*.log
+shortfall_*.csv
+
+# ─── Python ───────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# ─── IDE ──────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ─── SEBI Reports (generated trade data — do not commit) ──────
+sebi_reports/*
+!sebi_reports/.gitkeep
